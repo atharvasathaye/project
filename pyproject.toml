@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "monkeywrench"
+name = "goodput"
 version = "0.1.0"
-description = "Netflix-style chaos engineering at laptop scale: Chaos Monkey, request-scoped failure injection and steady-state experiments against a small streaming backend."
+description = "Adaptive concurrency limits, measured: a small reproduction of Netflix's 'Performance Under Load' with AIMD, Vegas and Gradient2 limiters and overload benchmarks."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -15,11 +15,11 @@ dependencies = []  # standard library only, on purpose
 dev = ["pytest>=8"]
 
 [project.scripts]
-monkeywrench = "monkeywrench.cli:main"
+goodput = "goodput.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["monkeywrench*"]
+include = ["goodput*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: starts real service processes (slower)"]
+markers = ["integration: starts real server processes (slower)"]
