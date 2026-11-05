@@ -1,0 +1,27 @@
+title = "A dependency gets 3x slower for 15 seconds"
+question = """
+Load stays at a comfortable 80% of capacity, but at t=12s the database slows
+from 40 ms to 120 ms per query (a bad deploy, a noisy neighbour, a cold cache).
+Capacity drops to about a third, then returns at t=27s. Who rides it out, and
+who is still broken after the database recovers?
+"""
+duration_s = 45
+deadline_ms = 1000
+window = [12, 45]   # the slowdown plus 18 s of recovery
+strategies = ["none", "fixed-high", "fixed-low", "aimd", "vegas", "gradient"]
+
+load = [[0, 80], [45, 80]]
+
+[capacity]
+connections = 4
+service_ms = 40
+
+[[event]]
+at_s = 12
+service_ms = 120
+note = "database slows down 3x"
+
+[[event]]
+at_s = 27
+service_ms = 40
+note = "database recovers"

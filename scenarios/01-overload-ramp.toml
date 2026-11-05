@@ -1,0 +1,17 @@
+title = "Overload: offered load ramps to 3x capacity"
+question = """
+Traffic climbs steadily from half of capacity to three times capacity (think: a
+popular release drops, or a retry storm from an upstream). Does the service
+keep serving what it can, or does it fall over?
+"""
+duration_s = 45
+deadline_ms = 1000
+window = [10, 45]   # load passes capacity at ~t=8s
+strategies = ["none", "fixed-high", "fixed-low", "aimd", "vegas", "gradient"]
+
+# [t, requests/s]: 50 -> 300 req/s over 40 s, then hold
+load = [[0, 50], [40, 300], [45, 300]]
+
+[capacity]          # 4 connections x 40 ms = ~100 req/s
+connections = 4
+service_ms = 40

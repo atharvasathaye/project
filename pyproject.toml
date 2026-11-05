@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "monkeywrench"
+version = "0.1.0"
+description = "Netflix-style chaos engineering at laptop scale: Chaos Monkey, request-scoped failure injection and steady-state experiments against a small streaming backend."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []  # standard library only, on purpose
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+monkeywrench = "monkeywrench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["monkeywrench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: starts real service processes (slower)"]

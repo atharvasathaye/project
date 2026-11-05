@@ -1,0 +1,18 @@
+title = "Overload with mixed priorities: shed bulk first"
+question = """
+Half the traffic is critical (a user pressed play) and half is bulk work that
+can wait (prefetching, logging, background refresh), at 2x capacity in total.
+A plain limiter sheds both equally. A priority-aware one holds back 30% of the
+limit for critical traffic. How much critical traffic survives each way?
+"""
+duration_s = 30
+deadline_ms = 1000
+window = [5, 30]
+bulk_fraction = 0.5
+strategies = ["gradient", "gradient+priority", "vegas", "vegas+priority"]
+
+load = [[0, 200], [30, 200]]
+
+[capacity]
+connections = 4
+service_ms = 40

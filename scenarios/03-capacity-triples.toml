@@ -1,0 +1,22 @@
+title = "Capacity triples mid-run (scale-up)"
+question = """
+The service starts overloaded at 2x capacity. At t=15s the database's
+connection pool grows from 4 to 12 (new hardware, a scale-up, a faster query
+plan), so capacity triples and the same traffic is now only ~67% of it. A
+limit tuned for the old capacity is now too low. Who notices?
+"""
+duration_s = 45
+deadline_ms = 1000
+window = [15, 45]
+strategies = ["none", "fixed-high", "fixed-low", "aimd", "vegas", "gradient"]
+
+load = [[0, 200], [45, 200]]
+
+[capacity]
+connections = 4
+service_ms = 40
+
+[[event]]
+at_s = 15
+connections = 12
+note = "connection pool grows 4 -> 12"

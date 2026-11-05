@@ -1,0 +1,95 @@
+{
+  "name": "01-overload-ramp",
+  "title": "Overload: offered load ramps to 3x capacity",
+  "window": [
+    10.0,
+    45.0
+  ],
+  "bulk_fraction": 0.0,
+  "strategies": [
+    {
+      "strategy": "none",
+      "goodput_rps": 12.514285714285714,
+      "efficiency": 12.514285714285714,
+      "p50_ms": 501.97200443744805,
+      "p99_ms": 989.8801718809409,
+      "shed_pct": 0.0,
+      "timeout_pct": 94.30206842721478,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 2995,
+      "median_limit": null
+    },
+    {
+      "strategy": "fixed-high",
+      "goodput_rps": 14.4,
+      "efficiency": 14.4,
+      "p50_ms": 433.07248399742093,
+      "p99_ms": 991.1870176683806,
+      "shed_pct": 52.400156107714324,
+      "timeout_pct": 41.0433198907246,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 2929,
+      "median_limit": 200
+    },
+    {
+      "strategy": "fixed-low",
+      "goodput_rps": 99.2,
+      "efficiency": 99.2,
+      "p50_ms": 57.845805136366835,
+      "p99_ms": 81.25669163700877,
+      "shed_pct": 54.83283465591258,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 0,
+      "median_limit": 6
+    },
+    {
+      "strategy": "aimd",
+      "goodput_rps": 99.85714285714286,
+      "efficiency": 99.85714285714286,
+      "p50_ms": 442.71673863613614,
+      "p99_ms": 892.3691279574086,
+      "shed_pct": 54.50761025107324,
+      "timeout_pct": 0.02601795238714713,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 2,
+      "median_limit": 45
+    },
+    {
+      "strategy": "vegas",
+      "goodput_rps": 99.05714285714286,
+      "efficiency": 99.05714285714286,
+      "p50_ms": 91.15528794654892,
+      "p99_ms": 212.47291996724016,
+      "shed_pct": 54.897879536880446,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 0,
+      "median_limit": 9
+    },
+    {
+      "strategy": "gradient",
+      "goodput_rps": 99.22857142857143,
+      "efficiency": 99.22857142857143,
+      "p50_ms": 127.33728410375988,
+      "p99_ms": 241.16621364464663,
+      "shed_pct": 54.819825679719,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 0,
+      "median_limit": 13
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+title = "Booting straight into sustained overload"
+question = """
+The service starts at 2x capacity and stays there (a restart in the middle of a
+traffic spike). No limiter gets to see what "normal" latency looks like first.
+Every adaptive limiter should shed about half the traffic. The question is how
+much latency each one lets the requests it does accept pay.
+"""
+duration_s = 45
+deadline_ms = 1000
+window = [5, 45]
+strategies = ["fixed-low", "aimd", "vegas", "gradient"]
+
+load = [[0, 200], [45, 200]]
+
+[capacity]
+connections = 4
+service_ms = 40
