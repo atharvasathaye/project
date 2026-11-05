@@ -155,7 +155,9 @@ def _scenario_md(sc: Scenario, summaries: list[Summary], charts_md: list[str]) -
         "",
         "**efficiency**: goodput ÷ best possible (min of offered load and capacity, second by second). "
         "**shed**: rejected immediately with 503. **timed out**: the client gave up waiting. "
-        "**wasted work**: requests the server finished after the client had already given up.",
+        "**wasted work**: requests the server finished after the client had already given up. "
+        "Capacity is the nominal connections × 1000 / service_ms, so a policy that loses nothing can "
+        "measure a little over 100%.",
         "",
     ]
     for c in charts_md[1:]:

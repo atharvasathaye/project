@@ -20,7 +20,7 @@ keep serving what it can, or does it fall over?
 | `vegas` | 99.1% | 99.1/s | 91 ms | 212 ms | 54.9% | 0.0% | 0 |
 | `gradient` | 99.2% | 99.2/s | 127 ms | 241 ms | 54.8% | 0.0% | 0 |
 
-**efficiency**: goodput ÷ best possible (min of offered load and capacity, second by second). **shed**: rejected immediately with 503. **timed out**: the client gave up waiting. **wasted work**: requests the server finished after the client had already given up.
+**efficiency**: goodput ÷ best possible (min of offered load and capacity, second by second). **shed**: rejected immediately with 503. **timed out**: the client gave up waiting. **wasted work**: requests the server finished after the client had already given up. Capacity is the nominal connections × 1000 / service_ms, so a policy that loses nothing can measure a little over 100%.
 
 ![Concurrency limit over time](limits.svg)
 
