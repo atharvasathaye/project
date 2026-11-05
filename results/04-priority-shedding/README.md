@@ -19,7 +19,7 @@ limit for critical traffic. How much critical traffic survives each way?
 | `vegas` | 50.4% | 49.0% | 99.4% | 218 ms | 50.3% | 0.0% |
 | `vegas+priority` | 95.4% | 5.1% | 99.4% | 175 ms | 50.3% | 0.0% |
 
-**efficiency**: goodput ÷ best possible (min of offered load and capacity, second by second). **shed**: rejected immediately with 503. **timed out**: the client gave up waiting. **wasted work**: requests the server finished after the client had already given up.
+**efficiency**: goodput ÷ best possible (min of offered load and capacity, second by second). **shed**: rejected immediately with 503. **timed out**: the client gave up waiting. **wasted work**: requests the server finished after the client had already given up. Capacity is the nominal connections × 1000 / service_ms, so a policy that loses nothing can measure a little over 100%.
 
 ![Goodput per strategy](goodput.svg)
 

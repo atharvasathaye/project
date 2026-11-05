@@ -178,27 +178,34 @@ def _scenario_md(sc: Scenario, summaries: list[Summary], charts_md: list[str]) -
     return "\n".join(lines)
 
 
+def _short(name: str) -> str:
+    """'02-slow-dependency' -> 'slow dependency'"""
+    head, _, rest = name.partition("-")
+    return (rest if head.isdigit() else name).replace("-", " ")
+
+
 def write_summary(out: Path) -> Path:
     out = Path(out)
     data = [json.loads(p.read_text()) for p in sorted(out.glob("*/summary.json"))]
     plain = [d for d in data if not d.get("bulk_fraction")]
     prio = [d for d in data if d.get("bulk_fraction")]
     lines = ["# Results", "",
-             "Efficiency = goodput ÷ best possible over each scenario's scored window. "
-             "p99 is the latency of successful requests. Click a scenario for charts.", ""]
+             "Efficiency = goodput ÷ best possible over each scenario's scored window (shown capped at "
+             "100%; the per-scenario tables have the raw figures). p99 is the latency of successful "
+             "requests. Click a scenario for its charts.", ""]
     if plain:
         order = []
         for d in plain:
             for s in d["strategies"]:
                 if s["strategy"] not in order:
                     order.append(s["strategy"])
-        lines.append("| strategy | " + " | ".join(f"[{d['title']}]({d['name']}/README.md)" for d in plain) + " |")
+        lines.append("| strategy | " + " | ".join(f"[{_short(d['name'])}]({d['name']}/README.md)" for d in plain) + " |")
         lines.append("|---|" + "--:|" * len(plain))
         for name in order:
             cells = []
             for d in plain:
                 s = next((x for x in d["strategies"] if x["strategy"] == name), None)
-                cells.append("–" if s is None else f"{s['efficiency']:.0f}% · p99 {_ms(s['p99_ms'])}")
+                cells.append("–" if s is None else f"{min(s['efficiency'], 100):.0f}% · p99 {_ms(s['p99_ms'])}")
             lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
         lines.append("")
     for d in prio:

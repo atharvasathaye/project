@@ -56,7 +56,7 @@ plus a shortened benchmark on every push.
 flowchart LR
     LG["load generator<br/>open loop, 1 s client deadline"] -->|HTTP| W
     subgraph S["service under test (its own process)"]
-        W["worker pool<br/>256 threads"] --> L{"in flight<br/>< limit?"}
+        W["worker pool<br/>256 threads"] --> L{"in flight<br/>&lt; limit?"}
         L -- no --> R["503 in &lt;1 ms"]
         L -- yes --> DB[("database pool<br/>4 conns × 40 ms ≈ 100 req/s")]
         DB --> OK["200"]
@@ -69,16 +69,80 @@ flowchart LR
 
 ## Results
 
-<!-- RESULTS_TABLE -->
-_The full benchmark is running; the results table lands in the next commit. Scenario 1 is already in [`results/01-overload-ramp`](results/01-overload-ramp/README.md)._
+| strategy | [overload ramp](results/01-overload-ramp/README.md) | [slow dependency](results/02-slow-dependency/README.md) | [capacity triples](results/03-capacity-triples/README.md) | [sustained overload](results/05-sustained-overload/README.md) |
+|---|--:|--:|--:|--:|
+| `none`: no limit | **13%** | **3%** | 59% | – |
+| `fixed-high`: 200, a typical thread-pool size | **14%** | 55% | 100% | – |
+| `fixed-low`: 6, hand-tuned for this server | 99% | 100% | **67%** | 99% |
+| `aimd` | 100% | 100% | 100% | 99% |
+| `vegas` | 99% | 100% | 100% | 99% |
+| `gradient` (Gradient2) | 99% | 100% | 100% | 100% |
+
+*Percent of the best possible goodput (min of offered load and capacity, second by second)
+over each scenario's scored window. Latency and the priority scenario are covered below. Every
+number is in [`results/SUMMARY.md`](results/SUMMARY.md), with per-second CSVs.*
 
 Each scenario has its own page with the full table and charts (goodput, the limit over
 time, p99 latency). Click a column header above.
 
 ## What I found
 
-<!-- FINDINGS -->
-_Coming with the results._
+**1. Without a limit, overload doesn't slow the service down. It takes it out.**
+In the overload ramp, the unlimited server delivered 13% of what it could have, and it
+finished 2,995 requests whose clients had already given up. In the slow-dependency scenario
+it never came back: the database recovered at t = 27 s, but the server was still working
+through a backlog of abandoned requests when the run ended 18 s later (3% of best possible).
+
+**2. A fixed limit is only right for the capacity it was tuned against.**
+`fixed-high` (200) collapsed almost exactly like no limit at all (14%). A limit that high still
+lets a 2-second queue form in front of a 1-second deadline. `fixed-low` (6), tuned by hand
+for this server, was the best performer in three scenarios. Then the database got three times
+the connections and it kept turning away a third of the traffic it could now serve (67%),
+because nothing told it anything had changed.
+
+**3. The adaptive limiters got within about 1% of the best possible in every scenario, untuned.**
+They found the ~100 req/s the server could handle, and found the new ~300 req/s after the
+scale-up, from the latency signal alone.
+
+![Concurrency limit over time, overload ramp](results/01-overload-ramp/limits.svg)
+
+**4. AIMD matches their throughput but pays for it in latency.**
+AIMD only backs off when a request counts as *dropped* (slower than 500 ms here), so it lets
+the queue grow until requests are already slow. Its limit settled around 45 and its p99 was
+892 ms, against 212 ms for Vegas, for the same goodput. Vegas and Gradient2 react as soon as
+latency starts rising, before anything is dropped. That's the central argument of the Netflix
+post, and it's the clearest result here.
+
+![p99 latency, overload ramp](results/01-overload-ramp/latency.svg)
+
+**5. All the adaptive limiters are slow to react to a sudden slowdown.**
+When the database got 3x slower, p99 under every adaptive limiter jumped to around 600 ms for
+several seconds. The hand-tuned fixed limit stayed at 222 ms. The cause is a rule they all
+share: don't change the limit while traffic isn't using it ("app-limited"). During calm traffic
+the limit sits at its starting value of 20, about five times what the server can actually do
+at once, so the slowdown starts from a stale limit, and it takes a few sample windows to come down.
+
+![p99 latency when the database slows down](results/02-slow-dependency/latency.svg)
+
+**6. Gradient2 drifts under sustained overload.**
+Started straight into 2x overload, Gradient2's limit kept climbing (34 → 44 over 40 s) and its p99
+reached 739 ms. Vegas held a limit of 13 and a p99 of 219 ms. Gradient2 compares current latency
+with its own long-term average, and here that average was learned from requests that were
+already queueing, so the queue looks normal. A separate 150-second run showed it doesn't level off:
+the limit went from 38 at 10 s to 81 at 150 s, and from about 70 s in, requests started missing
+the 1 s deadline (about 3 a second over the last 30 s). Gradient2 ignores the "dropped" signal
+entirely, so nothing in the algorithm pushes back. The library does this on purpose. Its
+docs say the baseline decays so that it can "adapt to long term changes in latency
+characteristics", and that using a minimum instead biases toward "an impractically low base RTT
+resulting in excessive load shedding". Scenario 2 is that case, and there Gradient2 does fine.
+It's a trade-off, not a bug, and it's the open question here I find most interesting.
+
+**7. Priority shedding protects the requests that matter.**
+With half the traffic marked as bulk (prefetching, background refresh), holding back 30% of the
+limit for critical requests raised critical success from 49% to 98% under Gradient2, and from
+50% to 95% under Vegas, at the same total throughput.
+
+![Critical vs bulk success under 2x overload](results/04-priority-shedding/priority.svg)
 
 ## Run it
 
@@ -89,7 +153,7 @@ python -m goodput run scenarios/02-slow-dependency.toml --strategy none --strate
 python -m goodput suite                                     # all five scenarios, ~20 min
 python -m goodput strategies                                # what each strategy is
 
-pip install -e ".[dev]" && pytest                           # 80 tests, ~25 s
+pip install -e ".[dev]" && pytest                           # 73 tests, ~25 s
 ```
 
 Want to poke at it by hand? Run `python -m goodput serve --strategy vegas`, send traffic to

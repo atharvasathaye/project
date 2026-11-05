@@ -1,0 +1,67 @@
+{
+  "name": "05-sustained-overload",
+  "title": "Booting straight into sustained overload",
+  "window": [
+    5.0,
+    45.0
+  ],
+  "bulk_fraction": 0.0,
+  "strategies": [
+    {
+      "strategy": "fixed-low",
+      "goodput_rps": 99.2,
+      "efficiency": 99.2,
+      "p50_ms": 58.197967995511135,
+      "p99_ms": 81.22955699673184,
+      "shed_pct": 50.39379922490311,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 0,
+      "median_limit": 6
+    },
+    {
+      "strategy": "aimd",
+      "goodput_rps": 99.325,
+      "efficiency": 99.325,
+      "p50_ms": 452.6936939987536,
+      "p99_ms": 878.3779829968807,
+      "shed_pct": 50.26878359794974,
+      "timeout_pct": 0.06250781347668459,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 5,
+      "median_limit": 46
+    },
+    {
+      "strategy": "vegas",
+      "goodput_rps": 99.35,
+      "efficiency": 99.35,
+      "p50_ms": 129.05274400009148,
+      "p99_ms": 218.55860800042137,
+      "shed_pct": 50.31878984873109,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 0,
+      "median_limit": 13
+    },
+    {
+      "strategy": "gradient",
+      "goodput_rps": 99.6,
+      "efficiency": 99.6,
+      "p50_ms": 396.4601910006422,
+      "p99_ms": 739.0808800005289,
+      "shed_pct": 50.16877109638705,
+      "timeout_pct": 0.025003125390673835,
+      "error_pct": 0.0,
+      "critical_ok_pct": null,
+      "bulk_ok_pct": null,
+      "wasted": 2,
+      "median_limit": 40
+    }
+  ]
+}
