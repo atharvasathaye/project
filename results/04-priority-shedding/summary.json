@@ -1,0 +1,67 @@
+{
+  "name": "04-priority-shedding",
+  "title": "Overload with mixed priorities: shed bulk first",
+  "window": [
+    5.0,
+    30.0
+  ],
+  "bulk_fraction": 0.5,
+  "strategies": [
+    {
+      "strategy": "gradient",
+      "goodput_rps": 99.76,
+      "efficiency": 99.76,
+      "p50_ms": 378.2381369992436,
+      "p99_ms": 715.6220819992996,
+      "shed_pct": 50.12,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": 49.048968029138,
+      "bulk_ok_pct": 50.69197311190194,
+      "wasted": 0,
+      "median_limit": 38
+    },
+    {
+      "strategy": "gradient+priority",
+      "goodput_rps": 99.76,
+      "efficiency": 99.76,
+      "p50_ms": 306.4260380001542,
+      "p99_ms": 571.9515620007769,
+      "shed_pct": 50.1,
+      "timeout_pct": 0.02,
+      "error_pct": 0.0,
+      "critical_ok_pct": 98.25981384055038,
+      "bulk_ok_pct": 2.6097271648873073,
+      "wasted": 1,
+      "median_limit": 39
+    },
+    {
+      "strategy": "vegas",
+      "goodput_rps": 99.4,
+      "efficiency": 99.4,
+      "p50_ms": 127.90620100031447,
+      "p99_ms": 217.87131800147108,
+      "shed_pct": 50.3,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": 50.42492917847026,
+      "bulk_ok_pct": 48.99169632265718,
+      "wasted": 0,
+      "median_limit": 13
+    },
+    {
+      "strategy": "vegas+priority",
+      "goodput_rps": 99.4,
+      "efficiency": 99.4,
+      "p50_ms": 114.948169001309,
+      "p99_ms": 175.28814499928558,
+      "shed_pct": 50.3,
+      "timeout_pct": 0.0,
+      "error_pct": 0.0,
+      "critical_ok_pct": 95.38648320518008,
+      "bulk_ok_pct": 5.061289047054172,
+      "wasted": 0,
+      "median_limit": 14
+    }
+  ]
+}
